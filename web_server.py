@@ -14,12 +14,16 @@ from aiohttp import web
 from astrbot.api import logger
 
 
+def _is_loopback_host(host: str) -> bool:
+    return host in ("127.0.0.1", "localhost", "::1")
+
+
 class WebServer:
     """独立的Web服务器，直接引用 stealer 插件实例操作数据"""
 
     ALLOWED_IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp")
 
-    def __init__(self, plugin: Any, host: str = "0.0.0.0", port: int = 8765, password: str = "", data_dir: Path = None):
+    def __init__(self, plugin: Any, host: str = "127.0.0.1", port: int = 8765, password: str = "", data_dir: Path = None):
         self.plugin = plugin
         self.host = host
         self.port = port
@@ -216,6 +220,8 @@ class WebServer:
 
     async def start(self):
         """启动服务器"""
+        if not self.password and not _is_loopback_host(self.host):
+            raise RuntimeError("公开监听地址必须设置 password")
         self._setup_routes(None)
         self._runner = web.AppRunner(self._app)
         await self._runner.setup()

@@ -22,7 +22,7 @@ class Main(Star):
         
         # 配置项
         self.port = int(self.config.get("port", 8765))
-        self.host = str(self.config.get("host", "0.0.0.0"))
+        self.host = str(self.config.get("host", "127.0.0.1"))
         self.password = str(self.config.get("password", "")).strip()
         
         # 目标插件实例（延迟获取）
